@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#080E1E" />
+  <title>SakuPintar — Keuangan Pribadi Read-Only</title>
+  <link id="app-icon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237AB3FF'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%23080E1E'/%3E%3Crect x='24' y='44' width='144' height='104' rx='24' fill='url(%23g)'/%3E%3Ccircle cx='134' cy='96' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    // Dynamic Blob Web App Manifest for Android Chrome "Install App / Tambahkan ke Layar Utama"
+    (function attachPwaManifest() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237AB3FF'/%3E%3Cstop offset='100%25' stop-color='%232563EB'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='%23080E1E'/%3E%3Crect x='24' y='44' width='144' height='104' rx='24' fill='url(%23g)'/%3E%3Ccircle cx='134' cy='96' r='14' fill='%23FFFFFF'/%3E%3C/svg%3E";
+        const manifest = {
+          name: "SakuPintar — Keuangan Pribadi",
+          short_name: "SakuPintar",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#080E1E",
+          theme_color: "#080E1E",
+          orientation: "portrait",
+          icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #080E1E;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      margin: 0;
+      min-height: 100dvh;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Full-screen Edge-to-Edge on Android Mobile (<= 520px) */
+    .app-shell {
+      width: 100vw;
+      min-height: 100dvh;
+      background: linear-gradient(180deg, #080E1E 0%, #0B132B 100%);
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+    }
+
+    /* Centered 412px Mobile Frame on Desktop (> 520px) */
+    @media (min-width: 521px) {
+      body {
+        background: radial-gradient(circle at 50% 0%, #152852 0%, #050914 65%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+      .app-shell {
+        width: 412px;
+        min-height: 844px;
+        max-height: 896px;
+        height: 860px;
+        border-radius: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 30px 90px rgba(37, 99, 235, 0.25), 0 0 0 8px rgba(15, 23, 42, 0.75);
+        padding-top: 0;
+      }
+    }
+
+    .aurora-hero {
+      background:
+        radial-gradient(120% 85% at 50% -10%, rgba(122, 179, 255, 0.92) 0%, rgba(79, 142, 247, 0.78) 38%, rgba(27, 59, 130, 0.42) 72%, rgba(8, 14, 30, 0) 100%);
+    }
+    .glass-wallet {
+      background:
+        radial-gradient(140% 120% at 15% 10%, rgba(255, 255, 255, 0.36) 0%, rgba(165, 205, 255, 0.20) 42%, rgba(59, 130, 246, 0.26) 100%),
+        linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(122,179,255,0.12) 50%, rgba(30,64,175,0.28) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 32px rgba(8, 14, 30, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-wallet::before {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 75% 30%, rgba(255, 255, 255, 0.25), transparent 55%),
+                  radial-gradient(circle at 20% 80%, rgba(96, 165, 250, 0.32), transparent 50%);
+      pointer-events: none;
+    }
+    .surface-card {
+      background: linear-gradient(180deg, #131D36 0%, #10182C 100%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 20px;
+    }
+    .surface-pill {
+      background: #111A2E;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav {
+      background: rgba(9, 15, 32, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    input[type="range"] { accent-color: #4A8CFF; }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell mx-auto">
+    <main id="main-content" class="scroll-area no-scrollbar"></main>
+
+    <!-- Fixed 5-Tab Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="bottom-nav fixed sm:absolute bottom-0 left-0 right-0 z-30 px-2 pt-2 flex items-center justify-around"></nav>
+
+    <!-- Floating Quick-Add (+) Button -->
+    <button
+      onclick="window.SP.openModal('manualTx')"
+      title="Catat Transaksi"
+      class="fixed sm:absolute bottom-20 right-4 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[#4A8CFF] to-[#2563EB] text-white shadow-lg shadow-blue-500/40 flex items-center justify-center border border-white/25 hover:scale-105 active:scale-95 transition"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+      </svg>
+    </button>
+
+    <!-- Global Modal Container -->
+    <div id="modal-root" class="hidden fixed sm:absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"></div>
+
+    <!-- PIN Lock Overlay -->
+    <div id="pin-overlay" class="hidden fixed sm:absolute inset-0 z-[60] bg-[#080E1E]/95 backdrop-blur-xl flex flex-col items-center justify-center p-6"></div>
+
+    <!-- Toast Container -->
+    <div id="toast-root" class="pointer-events-none fixed sm:absolute top-4 left-4 right-4 z-[70] flex flex-col gap-2"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = 'sakupintar_clean_v2';
+
+    // =========================================================================
+    // 1. I18N DICTIONARY (Bilingual ID | EN, default Bahasa Indonesia)
+    // =========================================================================
+    const I18N = {
+      id: {
+        hello: 'Halo,',
+        editNameHint: 'Ketuk nama untuk ubah',
+        totalCash: 'Total Kas Tersedia',
+        netWorth: 'Kekayaan Bersih (Net Worth)',
+        tapToToggle: 'Ketuk untuk ganti',
+        wallets: 'Dompet & Rekening',
+        add: 'Tambah +',
+        addFirstWallet: 'Tambah Dompet Pertama',
+        addFirstWalletSub: 'BCA, Mandiri, GoPay, DANA, atau Tunai',
+        safeToSpend: 'Safe-to-Spend Hari Ini',
+        perDay: '/ hari',
+        formulaDetail: 'Rumus',
+        healthScore: 'Skor Kesehatan',
+        noSpendStreak: 'Mulai Catat Hari Ini',
+        pendingBanner: (n) => `${n} transaksi baru perlu review`,
+        pendingSub: 'Ketuk untuk konfirmasi atau abaikan',
+        quickActions: 'Aksi Cepat',
+        qaCatat: 'Catat',
+        qaDompet: 'Dompet',
+        qaAnggaran: 'Anggaran',
+        qaTagihan: 'Tagihan',
+        qaTarget: 'Target',
+        qaUtang: 'Utang',
+        qaImpor: 'Impor CSV',
+        qaSimulasi: 'Simulasi Notif',
+        monthlyCashflow: 'Arus Kas Bulan Ini',
+        lastTransactions: 'Transaksi Terbaru',
+        viewAll: 'Lihat Semua ↗',
+        emptyTxTitle: 'Belum ada transaksi',
+        emptyTxSub: 'Catat transaksi pertamamu atau uji Simulasi Notifikasi.',
+        addFirstTx: '+ Catat Transaksi Pertama',
+        readOnlyBadge: 'Mode Notifikasi • Read-Only • Tanpa PIN/Password',
+        oauthBadge: 'OAuth Read-Only',
+        internalTransferBadge: 'Transfer Internal — Tidak Dihitung Ganda',
+        ojkDisclaimer: 'Disclaimer OJK: Wawasan di tab Strategi bersifat edukasi dan simulasi arus kas, bukan nasihat investasi berizin OJK.',
+        tabs: { home: 'Beranda', review: 'Review', strategy: 'Strategi', budget: 'Anggaran', wallets: 'Dompet' },
+        reviewTab: 'Perlu Review',
+        historyTab: 'Riwayat',
+        confirm: 'Konfirmasi',
+        ignore: 'Abaikan',
+        searchPlaceholder: 'Cari merchant atau catatan...',
+        importStatement: 'Impor CSV',
+        exportReport: 'Ekspor CSV',
+        all: 'Semua',
+        income: 'Masuk',
+        expense: 'Keluar',
+        transfer: 'Transfer',
+        strategyTitle: 'Mesin Strategi',
+        pyramidTitle: 'Piramida Perencanaan Keuangan',
+        autoSplitTitle: 'Alokasi Gaji (Auto-Split)',
+        whatIfTitle: 'Simulasi Hemat Harian (What-If)',
+        debtSimTitle: 'Pelunasan Utang: Snowball vs Avalanche',
+        assetMapTitle: 'Pemetaan Kelas Aset (Edukasi)',
+        quickCheckTitle: 'Cek Keputusan Cepat',
+        toneLabel: 'Nada Saran',
+        budgetTitle: 'Anggaran, Tagihan & Target',
+        budgetsSection: 'Amplop Anggaran Bulan Ini',
+        billsSection: 'Tagihan Rutin & Langganan',
+        goalsSection: 'Target Tabungan & Dana Darurat',
+        walletsTitle: 'Dompet & Keamanan',
+        cardControl: 'Kontrol Dompet & Integrasi',
+        ctrlAdd: 'Tambah',
+        ctrlLink: 'Link App',
+        ctrlImport: 'Impor',
+        ctrlSecurity: 'Keamanan',
+        connectedApps: 'Aplikasi Terhubung (Read-Only)',
+        debtsSection: 'Utang & Piutang Aktif',
+        assetsSection: 'Aset & Investasi',
+        settingsSection: 'Pengaturan & Keamanan',
+        markPaid: 'Tandai Lunas',
+        syncOnline: 'Cloud Sync Aktif',
+        syncOffline: 'Offline-First (Lokal)',
+      },
+      en: {
+        hello: 'Hello,',
+        editNameHint: 'Tap name to edit',
+        totalCash: 'Total Available Cash',
+        netWorth: 'Total Net Worth',
+        tapToToggle: 'Tap to switch',
+        wallets: 'Wallets & Accounts',
+        add: 'Add +',
+        addFirstWallet: 'Add Your First Wallet',
+        addFirstWalletSub: 'BCA, Mandiri, GoPay, DANA, or Cash',
+        safeToSpend: 'Safe-to-Spend Today',
+        perDay: '/ day',
+        formulaDetail: 'Formula',
+        healthScore: 'Health Score',
+        noSpendStreak: 'Start Tracking Today',
+        pendingBanner: (n) => `${n} new transactions need review`,
+        pendingSub: 'Tap to confirm or dismiss',
+        quickActions: 'Quick Actions',
+        qaCatat: 'Add Tx',
+        qaDompet: 'Wallet',
+        qaAnggaran: 'Budget',
+        qaTagihan: 'Bills',
+        qaTarget: 'Goals',
+        qaUtang: 'Debts',
+        qaImpor: 'Import CSV',
+        qaSimulasi: 'Notif Sim',
+        monthlyCashflow: 'Monthly Cash Flow',
+        lastTransactions: 'Recent Transactions',
+        viewAll: 'View All ↗',
+        emptyTxTitle: 'No transactions yet',
+        emptyTxSub: 'Record your first transaction or test the Notification Simulator.',
+        addFirstTx: '+ Add First Transaction',
+        readOnlyBadge: 'Notification Mode • Read-Only • No PIN/Password',
+        oauthBadge: 'OAuth Read-Only',
+        internalTransferBadge: 'Internal Transfer — Excluded from Double Counting',
+        ojkDisclaimer: 'OJK Disclaimer: Strategy insights are educational cash-flow simulations, not OJK-licensed investment advice.',
+        tabs: { home: 'Home', review: 'Review', strategy: 'Strategy', budget: 'Budget', wallets: 'Wallets' },
+        reviewTab: 'Pending Review',
+        historyTab: 'History',
+        confirm: 'Confirm',
+        ignore: 'Ignore',
+        searchPlaceholder: 'Search merchant or note...',
+        importStatement: 'Import CSV',
+        exportReport: 'Export CSV',
+        all: 'All',
+        income: 'Income',
+        expense: 'Expense',
+        transfer: 'Transfer',
+        strategyTitle: 'Strategy Engine',
+        pyramidTitle: 'Financial Planning Pyramid',
+        autoSplitTitle: 'Salary Auto-Split',
+        whatIfTitle: 'Daily Savings What-If Simulator',
+        debtSimTitle: 'Debt Payoff: Snowball vs Avalanche',
+        assetMapTitle: 'Educational Asset Class Mapping',
+        quickCheckTitle: 'Quick Decision Check',
+        toneLabel: 'Advice Tone',
+        budgetTitle: 'Budgets, Bills & Goals',
+        budgetsSection: 'Monthly Category Budgets',
+        billsSection: 'Recurring Bills & Subscriptions',
+        goalsSection: 'Savings & Emergency Fund',
+        walletsTitle: 'Wallets & Security',
+        cardControl: 'Wallet & Integration Controls',
+        ctrlAdd: 'Add Wallet',
+        ctrlLink: 'Link Apps',
+        ctrlImport: 'Import',
+        ctrlSecurity: 'Security',
+        connectedApps: 'Connected Apps (Read-Only)',
+        debtsSection: 'Active Debts & Receivables',
+        assetsSection: 'Assets & Investments',
+        settingsSection: 'Settings & Security',
+        markPaid: 'Mark Settled',
+        syncOnline: 'Cloud Sync Active',
+        syncOffline: 'Offline-First (Local)',
+      }
+    };
+
+    // =========================================================================
+    // 2. CLEAN INITIAL STATE (ZERO DEMO DATA)
+    // =========================================================================
+    function createCleanState() {
+      return {
+        displayName: 'Pengguna',
+        lang: 'id',
+        privacyMasked: false,
+        showNetWorthHero: false,
+        activeTab: 'home',
+        reviewSubTab: 'pending',
+        selectedWalletIdx: 0,
+        historyFilter: 'all',
+        historyQuery: '',
+        strategyTone: 'balanced',
+        allocationPreset: '50_30_20',
+        allocNeeds: 50,
+        allocWants: 30,
+        allocSavings: 20,
+        whatIfDailySave: 25000,
+        debtExtraBudget: 250000,
+        quickCheckAmount: 100000,
+        pinEnabled: false,
+        pinCode: '1234',
+        pinLocked: false,
+        cloudSyncEnabled: true,
+        syncStatus: 'offline',
+        onboardingStep: 0,
+
+        // 7 Default Indonesian Categories (ready to use immediately)
+        categories: [
+          { id: 'cat-gaji', nameId: 'Gaji & Pemasukan', nameEn: 'Salary & Income', type: 'income', color: '#34D399', isEssential: false },
+          { id: 'cat-makan', nameId: 'Makan & Minum', nameEn: 'Food & Drink', type: 'expense', color: '#F59E0B', isEssential: true },
+          { id: 'cat-transport', nameId: 'Transportasi', nameEn: 'Transport', type: 'expense', color: '#4A8CFF', isEssential: true },
+          { id: 'cat-kos', nameId: 'Kos & Utilitas', nameEn: 'Rent & Utilities', type: 'expense', color: '#818CF8', isEssential: true },
+          { id: 'cat-belanja', nameId: 'Belanja & Gaya Hidup', nameEn: 'Shopping & Lifestyle', type: 'expense', color: '#F87171', isEssential: false },
+          { id: 'cat-langganan', nameId: 'Langganan & Internet', nameEn: 'Subscriptions & Internet', type: 'expense', color: '#22D3EE', isEssential: false },
+          { id: 'cat-lainnya', nameId: 'Lainnya', nameEn: 'Others', type: 'expense', color: '#94A3B8', isEssential: false },
+        ],
+
+        // Completely Empty User Data (Start from 0)
+        wallets: [],
+        transactions: [],
+        budgets: [],
+        recurringBills: [],
+        savingsGoals: [],
+        debts: [],
+        assets: [],
+        customRules: [],
+
+        connectedApps: [
+          { id: 'app-gopay', name: 'GoPay', pkg: 'com.gojek.app', type: 'android_notif', active: false, version: 'v2.5.0' },
+          { id: 'app-dana', name: 'DANA', pkg: 'id.dana', type: 'android_notif', active: false, version: 'v2.2.0' },
+          { id: 'app-shopeepay', name: 'ShopeePay', pkg: 'com.shopee.id', type: 'android_notif', active: false, version: 'v2.2.0' },
+          { id: 'app-bca', name: 'BCA Mobile', pkg: 'com.bca', type: 'android_notif', active: false, version: 'v2.4.0' },
+          { id: 'app-mandiri', name: "Livin' Mandiri", pkg: 'id.bmri.livin', type: 'android_notif', active: false, version: 'v2.3.1' },
+          { id: 'app-bri', name: 'BRImo', pkg: 'id.co.bri.brimo', type: 'android_notif', active: false, version: 'v2.1.0' },
+          { id: 'app-bni', name: 'BNI Mobile', pkg: 'src.com.bni', type: 'android_notif', active: false, version: 'v2.1.0' },
+          { id: 'app-gmail', name: 'Gmail Struk', pkg: 'gmail.readonly', type: 'gmail_readonly', active: false, version: 'v1.8.0' },
+        ],
+
+        parserTelemetry: { parsedSuccess: 0, parseFailed: 0, otpDropped: 0, promoIgnored: 0 },
+      };
+    }
+
+    function loadLocalState() {
+      const base = createCleanState();
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return base;
+        const parsed = JSON.parse(raw);
+        return { ...base, ...parsed, pinLocked: Boolean(parsed.pinEnabled) };
+      } catch (_) {
+        return base;
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        const toSave = { ...state };
+        delete toSave.pinLocked;
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (_) {}
+    }
+
+    let state = loadLocalState();
+
+    // =========================================================================
+    // 3. DETERMINISTIC CORE ENGINE (Parsers, OTP Dropper, Anti-Double Counting, Strategy)
+    // =========================================================================
+    const WHITELISTED_PACKAGES = {
+      'com.gojek.app': { code: 'gopay', source: 'notif_gopay', label: 'GoPay' },
+      'id.dana': { code: 'dana', source: 'notif_dana', label: 'DANA' },
+      'com.shopee.id': { code: 'shopeepay', source: 'notif_shopeepay', label: 'ShopeePay' },
+      'com.bca': { code: 'bca', source: 'notif_bank', label: 'BCA Mobile' },
+      'id.bmri.livin': { code: 'mandiri', source: 'notif_bank', label: "Livin' Mandiri" },
+      'id.co.bri.brimo': { code: 'bri', source: 'notif_bank', label: 'BRImo' },
+      'src.com.bni': { code: 'bni', source: 'notif_bank', label: 'BNI Mobile' },
+      'gmail.readonly': { code: 'gmail_receipt', source: 'gmail_receipt', label: 'Gmail Struk' },
+    };
+
+    const SENSITIVE_PATTERNS = [
+      /\botp\b/i, /kode\s*verifikasi/i, /kode\s*akses/i, /\bpin\b/i, /\bcvv\b/i,
+      /\bpassword\b/i, /kata\s*sandi/i, /jangan\s*(pernah\s*)?bagikan/i, /do\s*not\s*share/i
+    ];
+    const PROMO_PATTERNS = [
+      /\bcashback\b/i, /\bvoucher\b/i, /\bdiskon\b/i, /\bpromo\b/i, /\bflash\s*sale\b/i, /\bgratis\s*ongkir\b/i, /\bklaim\s*sekarang\b/i
+    ];
+    const BUILTIN_MERCHANT_DICT = [
+      { keywords: ['gofood', 'grabfood', 'kopi', 'warteg', 'indomaret', 'alfamart', 'superindo', 'geprek', 'makan'], catId: 'cat-makan' },
+      { keywords: ['goride', 'gocar', 'pertalite', 'bbm', 'kai', 'mrt', 'parkir', 'tol'], catId: 'cat-transport' },
+      { keywords: ['kos', 'kontrakan', 'pln', 'listrik', 'pdam'], catId: 'cat-kos' },
+      { keywords: ['spotify', 'netflix', 'indihome', 'telkomsel', 'xl', 'youtube'], catId: 'cat-langganan' },
+      { keywords: ['shopee', 'tokopedia', 'uniqlo', 'sepatu', 'mall'], catId: 'cat-belanja' },
+    ];
+
+    function extractIdrAmount(text) {
+      const m = text.match(/(?:Rp\.?|IDR)\s*([\d.,]+)/i);
+      if (!m) return null;
+      let cleaned = m[1].trim();
+      if (/,\d{1,2}$/.test(cleaned)) cleaned = cleaned.replace(/,\d{1,2}$/, '');
+      else if (/,\d{3}\.\d{1,2}$/.test(cleaned)) cleaned = cleaned.replace(/\.\d{1,2}$/, '');
+      const val = parseInt(cleaned.replace(/[.,]/g, ''), 10);
+      return Number.isFinite(val) && val > 0 ? val : null;
+    }
+
+    function categorizeMerchant(merchant) {
+      const norm = merchant.trim().toLowerCase();
+      for (const entry of BUILTIN_MERCHANT_DICT) {
+        if (entry.keywords.some(k => norm.includes(k))) return entry.catId;
+      }
+      return 'cat-lainnya';
+    }
+
+    function findWalletForSource(code) {
+      const match = state.wallets.find(w => w.code === code || w.name.toLowerCase().includes(code));
+      if (match) return match.id;
+      return state.wallets[0]?.id || null;
+    }
+
+    function parseTransientNotification(pkg, transientBody) {
+      const meta = WHITELISTED_PACKAGES[pkg];
+      if (!meta) return { outcome: 'dropped_unlisted_package' };
+      if (SENSITIVE_PATTERNS.some(re => re.test(transientBody))) return { outcome: 'dropped_otp', sourceCode: meta.code };
+
+      const hasTxVerb = /(berhasil|terbayar|debit|kredit|transfer|pembayaran|dana masuk|top\s*up)/i.test(transientBody);
+      if (PROMO_PATTERNS.some(re => re.test(transientBody)) && !hasTxVerb) return { outcome: 'ignored_promo', sourceCode: meta.code };
+
+      const amount = extractIdrAmount(transientBody);
+      if (!amount) return { outcome: 'parse_failed', sourceCode: meta.code };
+
+      const isIncome = /(dana\s*masuk|kredit|diterima|top\s*up\s*(saldo\s*)?(gopay|dana|shopeepay)?.*berhasil|terima\s*transfer|uang\s*masuk)/i.test(transientBody);
+      let merchant = `Transaksi ${meta.label}`;
+      const mm = transientBody.match(/(?:di|ke|untuk|dari)\s+([A-Za-z0-9\s\-&'/.]{2,42}?)(?:\s+(?:pada|berhasil|sebesar|pakai|telah|Rp|IDR)|[.,!]|$)/i);
+      if (mm && mm[1]?.trim()) merchant = mm[1].trim();
+
+      const type = isIncome ? 'income' : 'expense';
+      return {
+        outcome: 'parsed',
+        sourceCode: meta.code,
+        data: {
+          id: 'tx-' + crypto.randomUUID().slice(0, 8),
+          walletId: findWalletForSource(meta.code),
+          pairWalletId: null,
+          transferPairId: null,
+          categoryId: type === 'income' ? 'cat-gaji' : categorizeMerchant(merchant),
+          source: meta.source,
+          type,
+          amount,
+          merchant,
+          note: null,
+          occurredAt: new Date().toISOString(),
+          status: 'pending_review',
+          reconciled: false,
+          clientIdempotencyKey: 'idem-' + crypto.randomUUID()
+        }
+      };
+    }
+
+    function tryPairAntiDoubleCounting(newTx, existingTxs) {
+      const WINDOW_MS = 10 * 60 * 1000;
+      const newTime = Date.parse(newTx.occurredAt);
+      const match = existingTxs.find(tx =>
+        tx.id !== newTx.id &&
+        tx.walletId && newTx.walletId && tx.walletId !== newTx.walletId &&
+        tx.amount === newTx.amount &&
+        tx.type !== 'internal_transfer' &&
+        ((tx.type === 'expense' && newTx.type === 'income') || (tx.type === 'income' && newTx.type === 'expense')) &&
+        Math.abs(Date.parse(tx.occurredAt) - newTime) <= WINDOW_MS
+      );
+      if (!match) return false;
+      const pairId = 'pair-' + crypto.randomUUID().slice(0, 8);
+      const label = `Transfer Internal (${getWalletName(match.walletId)} ↔ ${getWalletName(newTx.walletId)})`;
+      match.type = 'internal_transfer'; match.pairWalletId = newTx.walletId; match.transferPairId = pairId; match.categoryId = null; match.merchant = label;
+      newTx.type = 'internal_transfer'; newTx.pairWalletId = match.walletId; newTx.transferPairId = pairId; newTx.categoryId = null; newTx.merchant = label;
+      return true;
+    }
+
+    function calculateSafeToSpend(availableCash, unpaidBills, remainingSavingsTarget, remainingDays) {
+      const days = Math.max(1, Number(remainingDays) || 1);
+      const free = (Number(availableCash) || 0) - (Number(unpaidBills) || 0) - (Number(remainingSavingsTarget) || 0);
+      return Math.max(0, Math.floor(free / days));
+    }
+
+    function calculateHealthScore(savingRatioPct, efMonths, debtRatioPct, hasAnyData) {
+      if (!hasAnyData) return { total: 0, savingScore: 0, efScore: 0, debtScore: 0 };
+      const savingScore = Math.max(0, Math.min(100, ((Number(savingRatioPct) || 0) / 20) * 100));
+      let efScore = 0;
+      const ef = Number(efMonths) || 0;
+      if (ef >= 6) efScore = 100;
+      else if (ef >= 3) efScore = 60 + ((ef - 3) / 3) * 40;
+      else if (ef > 0) efScore = (ef / 3) * 60;
+
+      let debtScore = 100;
+      const dr = Number(debtRatioPct) || 0;
+      if (dr <= 15) debtScore = 100;
+      else if (dr <= 30) debtScore = 100 - ((dr - 15) / 15) * 40;
+      else if (dr < 50) debtScore = 60 - ((dr - 30) / 20) * 60;
+      else debtScore = 0;
+
+      return {
+        total: Math.round(0.35 * savingScore + 0.35 * efScore + 0.30 * debtScore),
+        savingScore: Math.round(savingScore),
+        efScore: Math.round(efScore),
+        debtScore: Math.round(debtScore)
+      };
+    }
+
+    function simulateDebtPayoff(debts, extraMonthlyBudget, mode) {
+      const active = debts
+        .filter(d => d.status === 'open' && d.direction === 'i_owe' && d.remainingAmount > 0)
+        .sort((a, b) => mode === 'snowball' ? a.remainingAmount - b.remainingAmount : b.annualInterestRate - a.annualInterestRate)
+        .map(d => ({ ...d, bal: d.remainingAmount, minPay: Math.max(50000, d.minMonthlyPayment || 100000) }));
+
+      if (active.length === 0) return { months: 0, totalInterest: 0, order: [] };
+      let month = 0, totalInterest = 0;
+      while (active.some(d => d.bal > 0) && month < 240) {
+        month++;
+        let pool = Math.max(0, Number(extraMonthlyBudget) || 0);
+        for (const d of active) {
+          if (d.bal <= 0) continue;
+          const intr = Math.round(d.bal * ((Number(d.annualInterestRate) || 0) / 100 / 12));
+          d.bal += intr; totalInterest += intr;
+        }
+        for (const d of active) {
+          if (d.bal <= 0) { pool += d.minPay; continue; }
+          const pay = Math.min(d.bal, d.minPay);
+          d.bal -= pay;
+          if (pay < d.minPay) pool += (d.minPay - pay);
+        }
+        for (const d of active) {
+          if (d.bal <= 0 || pool <= 0) continue;
+          const extra = Math.min(d.bal, pool);
+          d.bal -= extra; pool -= extra;
+        }
+      }
+      return { months: month, totalInterest, order: active.map(d => d.counterpartyName) };
+    }
+
+    // =========================================================================
+    // 4. FIREBASE CLOUD SYNC (Optional, Auth First, Strict Path)
+    // =========================================================================
+    let db = null, auth = null, syncTimeout = null;
+
+    async function initFirebaseSync() {
+      if (!state.cloudSyncEnabled) return;
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          state.syncStatus = 'offline';
+          render();
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sakupintar-app';
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const ref = doc(db, 'artifacts', appId, 'users', user.uid, 'sakupintar_clean_v2', 'state');
+        const snap = await getDoc(ref);
+        if (snap.exists() && state.wallets.length === 0 && state.transactions.length === 0) {
+          const remote = snap.data();
+          if (remote) {
+            state = { ...state, ...remote, syncStatus: 'online' };
+            saveLocalState();
+          }
+        }
+        state.syncStatus = 'online';
+        render();
+      } catch (_) {
+        state.syncStatus = 'offline';
+        render();
+      }
+    }
+
+    async function pushToCloudNow() {
+      if (!state.cloudSyncEnabled || !db || !auth || !auth.currentUser) return;
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sakupintar-app';
+        const ref = doc(db, 'artifacts', appId, 'users', auth.currentUser.uid, 'sakupintar_clean_v2', 'state');
+        await setDoc(ref, {
+          displayName: state.displayName, lang: state.lang, privacyMasked: state.privacyMasked,
+          wallets: state.wallets, transactions: state.transactions, budgets: state.budgets,
+          recurringBills: state.recurringBills, savingsGoals: state.savingsGoals,
+          debts: state.debts, assets: state.assets, connectedApps: state.connectedApps,
+          parserTelemetry: state.parserTelemetry, updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (_) {}
+    }
+
+    function persistAll() {
+      saveLocalState();
+      if (syncTimeout) clearTimeout(syncTimeout);
+      syncTimeout = setTimeout(() => { pushToCloudNow(); }, 900);
+    }
+
+    // =========================================================================
+    // 5. HELPERS & ZERO-GUARDED METRICS
+    // =========================================================================
+    const t = () => I18N[state.lang];
+
+    function fmtRp(amount, opts = {}) {
+      if (state.privacyMasked && !opts.forceShow) return 'Rp ••••••';
+      const n = Math.round(Number(amount) || 0);
+      const abs = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      const sign = n < 0 ? '-' : (opts.showSign && n > 0 ? '+' : '');
+      return `${sign}Rp ${abs}`;
+    }
+
+    function getWalletName(id) {
+      return state.wallets.find(w => w.id === id)?.name || (state.lang === 'id' ? 'Tanpa Dompet' : 'No Wallet');
+    }
+
+    function getCategoryName(id) {
+      const c = state.categories.find(x => x.id === id);
+      if (!c) return state.lang === 'id' ? 'Transfer Internal' : 'Internal Transfer';
+      return state.lang === 'id' ? c.nameId : c.nameEn;
+    }
+
+    function getSourceBadge(source) {
+      const map = {
+        notif_gopay: 'GoPay • Read-Only', notif_dana: 'DANA • Read-Only', notif_shopeepay: 'ShopeePay • Read-Only',
+        notif_bank: 'Bank Notif • Read-Only', gmail_receipt: 'Gmail • OAuth Read-Only',
+        csv_pdf_import: 'Impor Mutasi CSV', manual: 'Input Manual'
+      };
+      return map[source] || source;
+    }
+
+    function getMetrics() {
+      const totalCash = state.wallets.reduce((s, w) => s + (Number(w.balance) || 0), 0);
+      const totalAssets = state.assets.reduce((s, a) => s + (Number(a.currentValue) || 0), 0);
+      const totalDebts = state.debts.filter(d => d.status === 'open' && d.direction === 'i_owe').reduce((s, d) => s + (Number(d.remainingAmount) || 0), 0);
+      const netWorth = totalCash + totalAssets - totalDebts;
+
+      const now = new Date();
+      const thisMonthTxs = state.transactions.filter(tx => {
+        if (tx.status !== 'confirmed') return false;
+        const dt = new Date(tx.occurredAt);
+        return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+      });
+
+      const monthlyIncome = thisMonthTxs.filter(tx => tx.type === 'income').reduce((s, tx) => s + tx.amount, 0);
+      const monthlyExpense = thisMonthTxs.filter(tx => tx.type === 'expense').reduce((s, tx) => s + tx.amount, 0);
+
+      const unpaidBills = state.recurringBills.filter(b => b.status === 'unpaid').reduce((s, b) => s + (Number(b.amount) || 0), 0);
+      const efGoal = state.savingsGoals.find(g => g.isEmergencyFund) || state.savingsGoals[0];
+      const remainingSavingsTarget = efGoal ? (Number(efGoal.monthlyTarget) || 0) : 0;
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const remainingDays = Math.max(1, daysInMonth - now.getDate() + 1);
+      const safeToSpend = calculateSafeToSpend(totalCash, unpaidBills, remainingSavingsTarget, remainingDays);
+
+      // Division-by-zero guarded ratios
+      const savingRatioPct = monthlyIncome > 0 ? Math.max(0, ((monthlyIncome - monthlyExpense) / monthlyIncome) * 100) : 0;
+      const essentialBase = monthlyExpense > 0 ? monthlyExpense : 2500000;
+      const efMonths = efGoal && efGoal.currentAmount > 0 ? Number((efGoal.currentAmount / essentialBase).toFixed(1)) : 0;
+      const monthlyDebtMin = state.debts.filter(d => d.status === 'open' && d.direction === 'i_owe').reduce((s, d) => s + (Number(d.minMonthlyPayment) || 0), 0);
+      const debtRatioPct = monthlyIncome > 0 ? (monthlyDebtMin / monthlyIncome) * 100 : 0;
+
+      const hasAnyData = state.wallets.length > 0 || state.transactions.length > 0 || state.savingsGoals.length > 0;
+      const health = calculateHealthScore(savingRatioPct, efMonths, debtRatioPct, hasAnyData);
+      const pendingCount = state.transactions.filter(tx => tx.status === 'pending_review').length;
+
+      const catSpend = {};
+      for (const tx of thisMonthTxs) {
+        if (tx.type === 'expense' && tx.categoryId) catSpend[tx.categoryId] = (catSpend[tx.categoryId] || 0) + tx.amount;
+      }
+
+      return {
+        totalCash, totalAssets, totalDebts, netWorth,
+        monthlyIncome, monthlyExpense, unpaidBills, remainingSavingsTarget, remainingDays,
+        safeToSpend, savingRatioPct, efMonths, debtRatioPct, health, pendingCount, catSpend, hasAnyData
+      };
+    }
+
+    function showToast(msg, undoAction = null) {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-[#141F38] border border-blue-400/30 text-white text-xs px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3';
+      el.innerHTML = `<span>${msg}</span>${undoAction ? `<button class="text-[#4A8CFF] font-bold underline shrink-0" id="toast-undo-btn">Undo</button>` : ''}`;
+      root.innerHTML = '';
+      root.appendChild(el);
+      if (undoAction) el.querySelector('#toast-undo-btn').onclick = () => { undoAction(); root.innerHTML = ''; };
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 4200);
+    }
+
+    // =========================================================================
+    // 6. TAB RENDERERS
+    // =========================================================================
+    function renderHome(m) {
+      const L = t();
+      const initials = (state.displayName || 'P').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+      const recentTxs = state.transactions.filter(tx => tx.status === 'confirmed').sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt)).slice(0, 4);
+      const maxFlow = Math.max(m.monthlyIncome, m.monthlyExpense, 1);
+
+      return `
+        <div class="aurora-hero px-5 pt-5 pb-5">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between mb-5">
+            <div onclick="window.SP.openModal('editName')" class="flex items-center gap-2.5 cursor-pointer group">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-300 to-indigo-600 p-0.5 shadow-md">
+                <div class="w-full h-full rounded-full bg-[#0F172A] flex items-center justify-center text-sm font-bold text-blue-200">${initials}</div>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-white leading-tight group-hover:underline">${L.hello} ${state.displayName}! ✎</div>
+                <div class="text-[10px] text-blue-100/80 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full ${state.syncStatus === 'online' ? 'bg-emerald-400' : 'bg-blue-300'}"></span>
+                  ${state.syncStatus === 'online' ? L.syncOnline : L.syncOffline}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="window.SP.toggleLang()" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 text-[11px] font-bold text-white transition">
+                ${state.lang.toUpperCase()} <span class="opacity-60">| ${state.lang === 'id' ? 'EN' : 'ID'}</span>
+              </button>
+              <button onclick="window.SP.togglePrivacy()" title="Privacy Eye" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition">
+                ${state.privacyMasked
+                  ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>`
+                  : `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`}
+              </button>
+              <button onclick="window.SP.openModal('simulator')" title="Simulasi Notifikasi" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white transition relative">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                ${m.pendingCount > 0 ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>` : ''}
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Balance -->
+          <div onclick="window.SP.toggleHeroMode()" class="cursor-pointer select-none mb-5">
+            <div class="flex items-center gap-2 text-xs text-blue-100/90 font-medium">
+              <span>${state.showNetWorthHero ? L.netWorth : L.totalCash}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-blue-50">${L.tapToToggle}</span>
+            </div>
+            <div class="text-3xl font-extrabold text-white tracking-tight tabular-nums mt-1">
+              ${fmtRp(state.showNetWorthHero ? m.netWorth : m.totalCash)}
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <span onclick="event.stopPropagation(); window.SP.setTab('strategy')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-[11px] font-semibold text-emerald-200">
+                ● ${L.healthScore} ${m.health.total}/100
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-medium text-blue-50">
+                ✨ ${L.noSpendStreak}
+              </span>
+            </div>
+          </div>
+
+          <!-- Frosted Glassmorphic Wallet Carousel -->
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-semibold text-white">${L.wallets}</h2>
+            <button onclick="window.SP.openModal('addWallet')" class="text-xs font-semibold text-blue-100 hover:text-white">${L.add}</button>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+            ${state.wallets.length === 0 ? `
+              <div onclick="window.SP.openModal('addWallet')" class="glass-wallet w-full h-[116px] rounded-[20px] p-4 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+                <div class="relative z-10">
+                  <div class="text-sm font-extrabold text-white">+ ${L.addFirstWallet}</div>
+                  <div class="text-[11px] text-blue-100/85 mt-1">${L.addFirstWalletSub}</div>
+                </div>
+                <div class="relative z-10 w-10 h-10 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white text-xl font-bold">+</div>
+              </div>
+            ` : state.wallets.map((w, idx) => `
+              <div onclick="window.SP.selectWalletAndGo(${idx})" class="glass-wallet shrink-0 w-[166px] h-[112px] rounded-[20px] p-3.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition">
+                <div class="flex items-center justify-between relative z-10">
+                  <span class="text-xs font-extrabold tracking-wide text-white uppercase truncate">${w.name}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded-md bg-white/20 text-white font-semibold uppercase">${w.type}</span>
+                </div>
+                <div class="relative z-10">
+                  <div class="text-[10px] text-blue-100/80">${state.lang === 'id' ? 'Saldo' : 'Balance'}</div>
+                  <div class="text-base font-extrabold text-white tabular-nums leading-tight">${fmtRp(w.balance)}</div>
+                  <div class="text-[10px] font-mono tracking-wider text-blue-100/85 mt-0.5">${w.maskedNumber || 'Read-Only'}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="px-5 space-y-4 -mt-1">
+          <!-- Safe-to-Spend -->
+          <div onclick="window.SP.openModal('safeToSpend')" class="surface-card p-4 cursor-pointer hover:border-blue-400/30 transition">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400 font-medium">${L.safeToSpend}</div>
+                <div class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-0.5">
+                  ${fmtRp(m.safeToSpend)} <span class="text-xs font-medium text-slate-400">${L.perDay}</span>
+                </div>
+              </div>
+              <span class="text-xs font-semibold text-[#4A8CFF] underline">${L.formulaDetail}</span>
+            </div>
+          </div>
+
+          <!-- Pending Review Amber Banner -->
+          ${m.pendingCount > 0 ? `
+            <div onclick="window.SP.setTab('review')" class="rounded-[18px] bg-amber-500/12 border border-amber-400/35 px-4 py-3 flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-sm">${m.pendingCount}</div>
+                <div>
+                  <div class="text-xs font-bold text-amber-200">${L.pendingBanner(m.pendingCount)}</div>
+                  <div class="text-[11px] text-amber-200/70">${L.pendingSub}</div>
+                </div>
+              </div>
+              <span class="text-amber-300 text-sm font-bold">→</span>
+            </div>
+          ` : ''}
+
+          <!-- 4x2 Quick Actions Grid -->
+          <div class="surface-card p-4">
+            <h3 class="text-sm font-semibold text-white mb-3.5">${L.quickActions}</h3>
+            <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
+              ${[
+                { label: L.qaCatat, action: "openModal('manualTx')", icon: 'M12 4v16m8-8H4' },
+                { label: L.qaDompet, action: "openModal('addWallet')", icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
+                { label: L.qaAnggaran, action: "openModal('addBudget')", icon: 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z' },
+                { label: L.qaTagihan, action: "openModal('addBill')", icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+                { label: L.qaTarget, action: "openModal('addGoal')", icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6' },
+                { label: L.qaUtang, action: "openModal('addDebt')", icon: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z' },
+                { label: L.qaImpor, action: "openModal('importCsv')", icon: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12' },
+                { label: L.qaSimulasi, action: "openModal('simulator')", icon: 'M13 10V3L4 14h7v7l9-11h-7z' },
+              ].map(q => `
+                <button onclick="window.SP.${q.action}" class="flex flex-col items-center gap-1.5 group">
+                  <div class="w-10 h-10 rounded-xl bg-white/5 group-hover:bg-[#3B82F6]/20 border border-white/10 flex items-center justify-center text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${q.icon}"/></svg>
+                  </div>
+                  <span class="text-[10px] font-medium text-slate-300 leading-tight">${q.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Monthly Cash Flow -->
+          <div class="surface-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">${L.monthlyCashflow}</h3>
+              <span class="text-[10px] text-slate-400">Net: <strong class="text-emerald-400 tabular-nums">${fmtRp(m.monthlyIncome - m.monthlyExpense)}</strong></span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">${L.income}</span><span class="text-emerald-400 font-semibold tabular-nums">${fmtRp(m.monthlyIncome)}</span></div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:${m.monthlyIncome > 0 ? Math.round((m.monthlyIncome / maxFlow) * 100) : 0}%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400">${L.expense}</span><span class="text-red-400 font-semibold tabular-nums">${fmtRp(m.monthlyExpense)}</span></div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-red-400 rounded-full" style="width:${m.monthlyExpense > 0 ? Math.round((m.monthlyExpense / maxFlow) * 100) : 0}%"></div></div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-semibold text-white">${L.lastTransactions}</h3>
+              <button onclick="window.SP.goToHistory()" class="text-xs font-semibold text-[#4A8CFF] hover:underline">${L.viewAll}</button>
+            </div>
+            ${recentTxs.length === 0 ? `
+              <div class="surface-card p-5 text-center space-y-2">
+                <div class="text-xs font-semibold text-white">${L.emptyTxTitle}</div>
+                <div class="text-[11px] text-slate-400">${L.emptyTxSub}</div>
+                <button onclick="window.SP.openModal('manualTx')" class="mt-2 px-4 py-2 rounded-full bg-[#3B82F6] text-white text-xs font-bold">${L.addFirstTx}</button>
+              </div>
+            ` : `
+              <div class="space-y-2.5">
+                ${recentTxs.map(tx => `
+                  <div class="surface-pill px-3.5 py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-white truncate">${tx.merchant}</div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">${getWalletName(tx.walletId)} • <span class="text-blue-300/90">${getSourceBadge(tx.source)}</span></div>
+                    </div>
+                    <div class="text-xs font-bold tabular-nums shrink-0 ${tx.type === 'income' ? 'text-emerald-400' : tx.type === 'internal_transfer' ? 'text-blue-400' : 'text-red-400'}">
+                      ${tx.type === 'income' ? '+' : tx.type === 'internal_transfer' ? '⇄ ' : '-'}${fmtRp(tx.amount)}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReview(m) {
+      const L = t();
+      const pending = state.transactions.filter(tx => tx.status === 'pending_review');
+      let history = state.transactions.filter(tx => tx.status === 'confirmed').sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+      if (state.historyFilter !== 'all') history = history.filter(tx => tx.type === state.historyFilter);
+      if (state.historyQuery.trim()) {
+        const q = state.historyQuery.toLowerCase();
+        history = history.filter(tx => tx.merchant.toLowerCase().includes(q));
+      }
+
+      return `
+        <div class="px-5 pt-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-white">${L.tabs.review} & ${L.historyTab}</h1>
+            <button onclick="window.SP.openModal('manualTx')" class="px-3.5 py-1.5 rounded-full bg-[#3B82F6] text-white text-xs font-bold">+ ${L.qaCatat}</button>
+          </div>
+
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-[#111A2E] border border-white/10">
+            <button onclick="window.SP.setReviewSubTab('pending')" class="py-2 rounded-xl text-xs font-semibold ${state.reviewSubTab === 'pending' ? 'bg-[#3B82F6] text-white' : 'text-slate-400'}">${L.reviewTab} (${pending.length})</button>
+            <button onclick="window.SP.setReviewSubTab('history')" class="py-2 rounded-xl text-xs font-semibold ${state.reviewSubTab === 'history' ? 'bg-[#3B82F6] text-white' : 'text-slate-400'}">${L.historyTab} (${history.length})</button>
+          </div>
+
+          ${state.reviewSubTab === 'pending' ? `
+            ${pending.length === 0 ? `
+              <div class="surface-card p-6 text-center space-y-2.5">
+                <div class="text-2xl">✨</div>
+                <div class="text-sm font-semibold text-white">${state.lang === 'id' ? 'Tidak ada antrean review' : 'No pending reviews'}</div>
+                <p class="text-[11px] text-slate-400">${state.lang === 'id' ? 'Coba Simulasi Notifikasi untuk menguji parser Read-Only & Anti-Double Counting.' : 'Try the Notification Simulator to test Read-Only parsing.'}</p>
+                <button onclick="window.SP.openModal('simulator')" class="px-4 py-2 rounded-full bg-[#3B82F6] text-white text-xs font-bold">${L.qaSimulasi}</button>
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${pending.map(tx => `
+                  <div class="surface-card p-4 space-y-2.5 ${tx.type === 'internal_transfer' ? 'border-blue-400/40' : ''}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-bold text-white">${tx.merchant}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${getWalletName(tx.walletId)} • <span class="text-blue-300">${getSourceBadge(tx.source)}</span></div>
+                      </div>
+                      <div class="text-sm font-extrabold tabular-nums ${tx.type === 'internal_transfer' ? 'text-blue-400' : tx.type === 'income' ? 'text-emerald-400' : 'text-amber-300'}">${fmtRp(tx.amount)}</div>
+                    </div>
+                    ${tx.type === 'internal_transfer' ? `<div class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-200 inline-block">⇄ ${L.internalTransferBadge}</div>` : ''}
+                    <div class="flex gap-2 pt-1">
+                      <button onclick="window.SP.confirmTx('${tx.id}')" class="flex-1 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">✓ ${L.confirm}</button>
+                      <button onclick="window.SP.ignoreTx('${tx.id}')" class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold">${L.ignore}</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          ` : `
+            <div class="space-y-3">
+              <input type="text" value="${state.historyQuery}" oninput="window.SP.setHistoryQuery(this.value)" placeholder="${L.searchPlaceholder}" class="w-full bg-[#111A2E] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-400" />
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                ${[{ k: 'all', l: L.all }, { k: 'expense', l: L.expense }, { k: 'income', l: L.income }, { k: 'internal_transfer', l: L.transfer }].map(f => `
+                  <button onclick="window.SP.setHistoryFilter('${f.k}')" class="px-3 py-1 rounded-full text-[11px] font-semibold ${state.historyFilter === f.k ? 'bg-[#3B82F6] text-white' : 'bg-[#111A2E] text-slate-400 border border-white/10'}">${f.l}</button>
+                `).join('')}
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="window.SP.openModal('importCsv')" class="surface-pill py-2.5 px-3 text-xs font-semibold text-blue-300">📄 ${L.importStatement}</button>
+                <button onclick="window.SP.exportCsv()" class="surface-pill py-2.5 px-3 text-xs font-semibold text-emerald-300">⬇ ${L.exportReport}</button>
+              </div>
+              ${history.length === 0 ? `<div class="surface-card p-5 text-center text-xs text-slate-400">${L.emptyTxTitle}</div>` : `
+                <div class="space-y-2">
+                  ${history.map(tx => `
+                    <div class="surface-pill px-3.5 py-3 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-xs font-semibold text-white truncate">${tx.merchant}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${new Date(tx.occurredAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} • ${getWalletName(tx.walletId)} • ${getCategoryName(tx.categoryId)}</div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-bold tabular-nums ${tx.type === 'income' ? 'text-emerald-400' : tx.type === 'internal_transfer' ? 'text-blue-400' : 'text-red-400'}">${tx.type === 'income' ? '+' : tx.type === 'internal_transfer' ? '⇄ ' : '-'}${fmtRp(tx.amount)}</span>
+                        <button onclick="window.SP.deleteTx('${tx.id}')" class="text-slate-500 hover:text-red-400 text-xs">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderStrategy(m) {
+      const L = t();
+      const tier2Unlocked = m.efMonths >= 3 && m.savingRatioPct >= 10 && m.debtRatioPct <= 30;
+      const openDebts = state.debts.filter(d => d.status === 'open' && d.direction === 'i_owe' && d.remainingAmount > 0);
+      const snowball = simulateDebtPayoff(openDebts, state.debtExtraBudget, 'snowball');
+      const avalanche = simulateDebtPayoff(openDebts, state.debtExtraBudget, 'avalanche');
+      const interestSaved = Math.max(0, snowball.totalInterest - avalanche.totalInterest);
+
+      const quickAfter = calculateSafeToSpend(m.totalCash - state.quickCheckAmount, m.unpaidBills, m.remainingSavingsTarget, m.remainingDays);
+      const quickVerdict = m.totalCash <= 0 ? 'no' : (quickAfter >= m.safeToSpend * 0.7 ? 'safe' : quickAfter > 0 ? 'caution' : 'no');
+
+      return `
+        <div class="px-5 pt-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold text-white">${L.strategyTitle}</h1>
+            <span class="text-[10px] px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 font-semibold">Rule-Based Engine</span>
+          </div>
+
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400">${L.healthScore}</div>
+                <div class="text-3xl font-extrabold text-white tabular-nums">${m.health.total}<span class="text-sm text-slate-400">/100</span></div>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-blue-200">
+                ${!m.hasAnyData ? 'Belum Ada Data' : m.health.total >= 75 ? 'Sehat' : 'Perlu Optimasi'}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-white/5 p-2.5">
+                <div class="text-[10px] text-slate-400">Tabungan</div>
+                <div class="text-sm font-bold text-emerald-400 tabular-nums">${m.savingRatioPct.toFixed(0)}%</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-2.5">
+                <div class="text-[10px] text-slate-400">Darurat</div>
+                <div class="text-sm font-bold text-blue-400 tabular-nums">${m.efMonths} bln</div>
+              </div>
+              <div class="rounded-xl bg-white/5 p-2.5">
+                <div class="text-[10px] text-slate-400">Utang</div>
+                <div class="text-sm font-bold text-amber-300 tabular-nums">${m.debtRatioPct.toFixed(0)}%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Tier Pyramid -->
+          <div class="surface-card p-4 space-y-2 text-center">
+            <h2 class="text-xs font-bold text-white text-left">${L.pyramidTitle}</h2>
+            <div class="mx-auto w-2/3 py-2 px-3 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-[11px] font-semibold">Tier 3: Distribusi & Waris</div>
+            <div class="mx-auto w-5/6 py-2 px-3 rounded-xl border ${tier2Unlocked ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-amber-500/15 border-amber-400/30 text-amber-200'} text-[11px] font-semibold">
+              Tier 2: Investasi — ${tier2Unlocked ? '✓ Terbuka' : '🔒 Tahap Berikutnya (EF < 3 bln)'}
+            </div>
+            <div class="w-full py-2.5 px-3 rounded-xl bg-blue-500/20 border border-blue-400/40 text-blue-200 text-xs font-bold">Tier 1: Arus Kas & Dana Darurat (${m.efMonths} bln)</div>
+          </div>
+
+          <!-- Auto-Split -->
+          <div class="surface-card p-4 space-y-3">
+            <h2 class="text-xs font-bold text-white">${L.autoSplitTitle}</h2>
+            <div class="flex gap-1.5">
+              ${[{ id: '50_30_20', label: '50/30/20', n: 50, w: 30, s: 20 }, { id: 'hemat', label: 'Hemat', n: 50, w: 15, s: 35 }, { id: 'mahasiswa', label: 'Gaji Awal', n: 60, w: 20, s: 20 }].map(p => `
+                <button onclick="window.SP.setAllocPreset('${p.id}', ${p.n}, ${p.w}, ${p.s})" class="flex-1 py-1.5 rounded-xl text-[11px] font-semibold ${state.allocationPreset === p.id ? 'bg-[#3B82F6] text-white' : 'bg-white/5 text-slate-400'}">${p.label}</button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-white/5 p-2"><div class="text-[10px] text-slate-400">Kebutuhan (${state.allocNeeds}%)</div><div class="text-xs font-bold text-white tabular-nums mt-0.5">${fmtRp(m.monthlyIncome * state.allocNeeds / 100)}</div></div>
+              <div class="rounded-xl bg-white/5 p-2"><div class="text-[10px] text-slate-400">Keinginan (${state.allocWants}%)</div><div class="text-xs font-bold text-amber-300 tabular-nums mt-0.5">${fmtRp(m.monthlyIncome * state.allocWants / 100)}</div></div>
+              <div class="rounded-xl bg-white/5 p-2"><div class="text-[10px] text-slate-400">Tabungan (${state.allocSavings}%)</div><div class="text-xs font-bold text-emerald-400 tabular-nums mt-0.5">${fmtRp(m.monthlyIncome * state.allocSavings / 100)}</div></div>
+            </div>
+          </div>
+
+          <!-- What-If Slider -->
+          <div class="surface-card p-4 space-y-2">
+            <h2 class="text-xs font-bold text-white">${L.whatIfTitle}</h2>
+            <div class="text-[11px] text-slate-300">Hemat jajan <strong class="text-blue-300 tabular-nums">${fmtRp(state.whatIfDailySave)}/hari</strong>:</div>
+            <input type="range" min="10000" max="100000" step="5000" value="${state.whatIfDailySave}" oninput="window.SP.setWhatIf(this.value)" class="w-full" />
+            <div class="flex justify-between text-xs font-bold"><span class="text-emerald-400 tabular-nums">+${fmtRp(state.whatIfDailySave * 30)}/bln</span><span class="text-blue-300 tabular-nums">+${fmtRp(state.whatIfDailySave * 365)}/thn</span></div>
+          </div>
+
+          <!-- Snowball vs Avalanche -->
+          <div class="surface-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold text-white">${L.debtSimTitle}</h2>
+              ${openDebts.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Hemat ${fmtRp(interestSaved)}</span>` : ''}
+            </div>
+            ${openDebts.length === 0 ? `
+              <div class="text-xs text-slate-400">Belum ada utang aktif. Jika punya cicilan/PayLater, tambahkan di tab Dompet untuk simulasi pelunasan.</div>
+            ` : `
+              <input type="range" min="100000" max="1500000" step="100000" value="${state.debtExtraBudget}" oninput="window.SP.setDebtExtra(this.value)" class="w-full" />
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-xl bg-white/5 p-3"><div class="text-[11px] font-bold">❄️ Snowball</div><div class="text-sm font-extrabold mt-1">${snowball.months} bln</div><div class="text-[10px] text-red-300 tabular-nums">Bunga: ${fmtRp(snowball.totalInterest)}</div></div>
+                <div class="rounded-xl bg-blue-500/15 border border-blue-400/40 p-3"><div class="text-[11px] font-bold text-blue-200">⚡ Avalanche</div><div class="text-sm font-extrabold mt-1">${avalanche.months} bln</div><div class="text-[10px] text-emerald-300 tabular-nums">Bunga: ${fmtRp(avalanche.totalInterest)}</div></div>
+              </div>
+            `}
+          </div>
+
+          <!-- Quick Decision Check -->
+          <div class="surface-card p-4 space-y-2.5">
+            <h2 class="text-xs font-bold text-white">${L.quickCheckTitle}</h2>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-slate-400">Boleh beli Rp</span>
+              <input type="number" value="${state.quickCheckAmount}" oninput="window.SP.setQuickCheck(this.value)" class="w-32 bg-[#0B132B] border border-white/15 rounded-xl px-3 py-1.5 text-xs font-bold text-white tabular-nums" />
+              <span class="text-xs text-slate-400">?</span>
+            </div>
+            <div class="rounded-xl p-3 text-xs ${quickVerdict === 'safe' ? 'bg-emerald-500/15 text-emerald-200' : quickVerdict === 'caution' ? 'bg-amber-500/15 text-amber-200' : 'bg-red-500/15 text-red-200'}">
+              <strong>${quickVerdict === 'safe' ? '✓ Aman' : quickVerdict === 'caution' ? '⚠ Pertimbangkan' : '✕ Tunda Dulu'}</strong> — Safe-to-Spend menjadi <span class="tabular-nums font-bold">${fmtRp(quickAfter)}/hari</span>.
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-[10px] text-slate-400 leading-relaxed">⚖️ ${L.ojkDisclaimer}</div>
+        </div>
+      `;
+    }
+
+    function renderBudgets(m) {
+      const L = t();
+      return `
+        <div class="px-5 pt-6 space-y-5">
+          <h1 class="text-lg font-bold text-white">${L.budgetTitle}</h1>
+
+          <!-- Budgets -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-semibold text-slate-400">${L.budgetsSection}</h2>
+              <button onclick="window.SP.openModal('addBudget')" class="text-xs font-semibold text-[#4A8CFF]">+ Buat Anggaran</button>
+            </div>
+            ${state.budgets.length === 0 ? `
+              <div class="surface-card p-5 text-center text-xs text-slate-400">Belum ada amplop anggaran. Ketuk <strong class="text-blue-400">+ Buat Anggaran</strong> untuk mulai.</div>
+            ` : `
+              <div class="grid grid-cols-2 gap-3">
+                ${state.budgets.map(b => {
+                  const spent = m.catSpend[b.categoryId] || 0;
+                  const pct = b.limitAmount > 0 ? Math.round((spent / b.limitAmount) * 100) : 0;
+                  const barColor = pct >= 100 ? 'bg-red-400' : pct >= 80 ? 'bg-gradient-to-r from-[#4A8CFF] to-[#D4E157]' : 'bg-[#4A8CFF]';
+                  return `
+                    <div class="surface-card p-3.5 relative">
+                      <button onclick="window.SP.deleteBudget('${b.id}')" class="absolute top-2.5 right-3 text-slate-500 hover:text-red-400 text-[10px]">✕</button>
+                      <div class="text-xs font-semibold text-slate-300 truncate pr-4">${getCategoryName(b.categoryId)}</div>
+                      <div class="mt-2"><div class="text-sm font-extrabold text-white tabular-nums">${fmtRp(spent)}</div><div class="text-[10px] text-slate-400 tabular-nums">/ ${fmtRp(b.limitAmount)}</div></div>
+                      <div class="mt-3 flex flex-col items-center">
+                        <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold text-white tabular-nums mb-1.5 ${pct >= 100 ? 'bg-red-500' : 'bg-[#3B82F6]'}">${pct}%</span>
+                        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full ${barColor}" style="width:${Math.min(100, pct)}%"></div></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Recurring Bills -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-semibold text-slate-400">${L.billsSection}</h2>
+              <button onclick="window.SP.openModal('addBill')" class="text-xs font-semibold text-[#4A8CFF]">+ Tambah Tagihan</button>
+            </div>
+            ${state.recurringBills.length === 0 ? `
+              <div class="surface-card p-4 text-center text-xs text-slate-400">Belum ada tagihan rutin (Kos, Listrik, Internet, dll).</div>
+            ` : `
+              <div class="space-y-2.5">
+                ${state.recurringBills.map(bill => `
+                  <div class="surface-pill px-4 py-3 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-white">${bill.name}</div>
+                      <div class="text-[10px] text-slate-400">Tgl ${bill.dueDay} • <span class="tabular-nums">${fmtRp(bill.amount)}</span></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${bill.status === 'paid'
+                        ? `<span class="text-[10px] font-bold text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/15">✓ Lunas</span>`
+                        : `<button onclick="window.SP.payBill('${bill.id}')" class="text-[11px] font-semibold text-[#4A8CFF] underline">Bayar</button>`}
+                      <button onclick="window.SP.deleteBill('${bill.id}')" class="text-slate-500 hover:text-red-400 text-xs">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Savings Goals -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-semibold text-slate-400">${L.goalsSection}</h2>
+              <button onclick="window.SP.openModal('addGoal')" class="text-xs font-semibold text-[#4A8CFF]">+ Buat Target</button>
+            </div>
+            ${state.savingsGoals.length === 0 ? `
+              <div class="surface-card p-4 text-center text-xs text-slate-400">Belum ada target tabungan atau Dana Darurat.</div>
+            ` : `
+              <div class="space-y-3">
+                ${state.savingsGoals.map(g => {
+                  const pct = g.targetAmount > 0 ? Math.round((g.currentAmount / g.targetAmount) * 100) : 0;
+                  const rem = Math.max(0, g.targetAmount - g.currentAmount);
+                  const eta = g.monthlyTarget > 0 ? Math.ceil(rem / g.monthlyTarget) : 0;
+                  return `
+                    <div class="surface-card p-4 space-y-2.5">
+                      <div class="flex items-center justify-between">
+                        <div>
+                          <div class="text-xs font-bold text-white">${g.name} ${g.isEmergencyFund ? '🛡️' : ''}</div>
+                          <div class="text-[10px] text-slate-400">${eta > 0 ? `Estimasi ~${eta} bulan lagi` : 'Target tercapai / atur nabung bulanan'}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          <span class="px-2 py-0.5 rounded-md bg-[#3B82F6] text-white text-[10px] font-bold tabular-nums">${pct}%</span>
+                          <button onclick="window.SP.deleteGoal('${g.id}')" class="text-slate-500 hover:text-red-400 text-xs">✕</button>
+                        </div>
+                      </div>
+                      <div class="text-sm font-extrabold text-white tabular-nums">${fmtRp(g.currentAmount)} <span class="text-xs font-normal text-slate-400">/ ${fmtRp(g.targetAmount)}</span></div>
+                      <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-gradient-to-r from-[#4A8CFF] to-emerald-400 rounded-full" style="width:${Math.min(100, pct)}%"></div></div>
+                      <button onclick="window.SP.topUpGoal('${g.id}', 100000)" class="w-full py-2 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 text-xs font-semibold text-blue-300">+ Tambah Rp 100.000</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWallets(m) {
+      const L = t();
+      const featured = state.wallets[state.selectedWalletIdx] || state.wallets[0];
+
+      return `
+        <div class="aurora-hero px-5 pt-6 pb-4">
+          <div class="flex items-center justify-between mb-4">
+            <h1 class="text-lg font-bold text-white">${L.walletsTitle}</h1>
+            <button onclick="window.SP.openModal('addWallet')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white text-lg font-bold">+</button>
+          </div>
+
+          ${featured ? `
+            <div class="glass-wallet rounded-[22px] p-5 h-[176px] flex flex-col justify-between">
+              <div class="flex items-center justify-between relative z-10">
+                <div>
+                  <div class="text-xs font-bold text-white uppercase tracking-wider">${featured.name}</div>
+                  <div class="text-[10px] text-blue-100/80">${L.readOnlyBadge}</div>
+                </div>
+                <button onclick="window.SP.deleteWallet('${featured.id}')" class="px-2 py-1 rounded-lg bg-black/25 text-[10px] text-red-200 hover:bg-red-500/40">Hapus</button>
+              </div>
+              <div class="relative z-10">
+                <div class="text-xs font-mono tracking-[0.2em] text-white/90 mb-1.5">${featured.maskedNumber || '•••• ••••'}</div>
+                <div class="flex items-end justify-between">
+                  <div>
+                    <div class="text-[10px] text-blue-100/80">${state.displayName}</div>
+                    <div class="text-2xl font-extrabold text-white tabular-nums">${fmtRp(featured.balance)}</div>
+                  </div>
+                  <div class="flex gap-1">
+                    ${state.wallets.map((_, i) => `<button onclick="window.SP.selectWallet(${i})" class="h-2 rounded-full ${i === state.selectedWalletIdx ? 'bg-white w-4' : 'bg-white/40 w-2'} transition-all"></button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div onclick="window.SP.openModal('addWallet')" class="glass-wallet rounded-[22px] p-6 h-[156px] flex flex-col items-center justify-center text-center cursor-pointer">
+              <div class="relative z-10 text-2xl font-bold text-white mb-1">+</div>
+              <div class="relative z-10 text-sm font-bold text-white">${L.addFirstWallet}</div>
+              <div class="relative z-10 text-[11px] text-blue-100/80 mt-0.5">${L.addFirstWalletSub}</div>
+            </div>
+          `}
+
+          <!-- 4 Circular Blue Controls -->
+          <div class="mt-5">
+            <div class="text-xs font-semibold text-white mb-3">${L.cardControl}</div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              ${[
+                { label: L.ctrlAdd, act: "openModal('addWallet')", icon: 'M12 4v16m8-8H4' },
+                { label: L.ctrlLink, act: "openModal('simulator')", icon: 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1' },
+                { label: L.ctrlImport, act: "openModal('importCsv')", icon: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12' },
+                { label: L.ctrlSecurity, act: "togglePinLock()", icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
+              ].map(c => `
+                <button onclick="window.SP.${c.act}" class="flex flex-col items-center gap-1.5">
+                  <div class="w-12 h-12 rounded-full bg-[#3B82F6] hover:bg-[#4A8CFF] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${c.icon}"/></svg>
+                  </div>
+                  <span class="text-[10px] font-medium text-slate-200">${c.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="px-5 space-y-5 mt-2">
+          <!-- Assets & Investments -->
+          <div class="surface-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-bold text-white">${L.assetsSection}</h2>
+              <button onclick="window.SP.openModal('addAsset')" class="text-[11px] font-semibold text-[#4A8CFF]">+ Tambah Aset</button>
+            </div>
+            ${state.assets.length === 0 ? `<div class="text-xs text-slate-400">Belum ada aset (RDPU, Emas, SBN, dll).</div>` : state.assets.map(a => `
+              <div class="flex items-center justify-between text-xs bg-white/5 px-3 py-2 rounded-xl">
+                <div><div class="font-semibold text-white">${a.name}</div><div class="text-[10px] text-slate-400 uppercase">${a.assetClass}</div></div>
+                <div class="flex items-center gap-2"><span class="font-bold text-emerald-400 tabular-nums">${fmtRp(a.currentValue)}</span><button onclick="window.SP.deleteAsset('${a.id}')" class="text-slate-500 hover:text-red-400">✕</button></div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Debts & Receivables -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-semibold text-slate-400">${L.debtsSection}</h2>
+              <button onclick="window.SP.openModal('addDebt')" class="text-[11px] font-semibold text-[#4A8CFF]">+ Catat Utang/Piutang</button>
+            </div>
+            ${state.debts.length === 0 ? `<div class="surface-card p-4 text-xs text-slate-400 text-center">Belum ada catatan utang atau piutang.</div>` : `
+              <div class="space-y-2.5">
+                ${state.debts.map(d => `
+                  <div class="surface-pill px-4 py-3 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs font-bold text-white">${d.counterpartyName} <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300">${d.direction === 'i_owe' ? 'Utang' : 'Piutang'}</span></div>
+                      <div class="text-[10px] text-slate-400">Bunga ${d.annualInterestRate}%/thn • Sisa <span class="text-red-300 font-semibold tabular-nums">${fmtRp(d.remainingAmount)}</span></div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${d.status === 'settled' ? `<span class="text-[10px] font-bold text-emerald-400">✓ Lunas</span>` : `<button onclick="window.SP.settleDebt('${d.id}')" class="text-[11px] font-semibold text-[#4A8CFF] underline">${L.markPaid}</button>`}
+                      <button onclick="window.SP.deleteDebt('${d.id}')" class="text-slate-500 hover:text-red-400 text-xs">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- Connected Apps Hub -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-semibold text-slate-400">${L.connectedApps}</h2>
+              <button onclick="window.SP.openModal('simulator')" class="text-[11px] font-semibold text-[#4A8CFF] underline">Simulasi & Diagnostik</button>
+            </div>
+            <div class="surface-card p-3 space-y-2">
+              ${state.connectedApps.map(app => `
+                <div class="flex items-center justify-between py-1.5 px-2 rounded-xl hover:bg-white/5">
+                  <div>
+                    <div class="text-xs font-semibold text-white">${app.name} <span class="text-[9px] text-slate-500 font-mono">${app.version}</span></div>
+                    <div class="text-[10px] text-emerald-300/90">${app.type === 'gmail_readonly' ? L.oauthBadge : L.readOnlyBadge}</div>
+                  </div>
+                  <button onclick="window.SP.toggleApp('${app.id}')" class="w-10 h-5 rounded-full transition relative ${app.active ? 'bg-[#3B82F6]' : 'bg-white/15'}">
+                    <span class="absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${app.active ? 'left-5' : 'left-0.5'}"></span>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Settings & Reset to 0 -->
+          <div>
+            <h2 class="text-xs font-semibold text-slate-400 mb-2.5">${L.settingsSection}</h2>
+            <div class="space-y-2.5">
+              ${[
+                { label: 'Bahasa / Language (ID | EN)', action: 'toggleLang()', cta: state.lang.toUpperCase() },
+                { label: 'Kunci PIN Lokal (Default: 1234)', action: 'togglePinLock()', cta: state.pinEnabled ? 'Aktif' : 'Aktifkan' },
+                { label: 'Backup Terenkripsi (.enc AES-256)', action: 'exportEncryptedBackup()', cta: 'Unduh' },
+                { label: 'Restore Backup (.enc)', action: "openModal('restoreBackup')", cta: 'Pulihkan' },
+              ].map(row => `
+                <div onclick="window.SP.${row.action}" class="surface-pill px-4 py-3.5 flex items-center justify-between cursor-pointer hover:border-blue-400/30 transition">
+                  <span class="text-xs font-medium text-slate-200">${row.label}</span>
+                  <span class="text-xs font-semibold text-[#4A8CFF] underline">${row.cta}</span>
+                </div>
+              `).join('')}
+              <div onclick="window.SP.openModal('confirmReset')" class="surface-pill px-4 py-3.5 flex items-center justify-between cursor-pointer border-red-500/30 hover:bg-red-500/10 transition">
+                <span class="text-xs font-semibold text-red-300">🗑️ Reset Semua Data ke 0</span>
+                <span class="text-xs font-bold text-red-400 underline">Reset</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. MODALS (Full CRUD + Simulator + CSV Import + Reset Confirmation)
+    // =========================================================================
+    function openModal(type) {
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      const m = getMetrics();
+
+      if (type === 'editName') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Ubah Nama Profil</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <input id="edit-name-input" type="text" value="${state.displayName}" placeholder="Nama kamu" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+            <button onclick="window.SP.saveDisplayName()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan</button>
+          </div>`;
+      } else if (type === 'addWallet') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Tambah Dompet / Rekening</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <select id="nw-type" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="bank">Bank (BCA, Mandiri, BRI, BNI, dll)</option>
+              <option value="ewallet">E-Wallet (GoPay, DANA, ShopeePay, OVO)</option>
+              <option value="cash">Dompet Tunai</option>
+            </select>
+            <input id="nw-name" type="text" placeholder="Nama Dompet (mis. BCA Tahapan / GoPay)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="nw-mask" type="text" placeholder="4 Digit Terakhir (opsional, mis. 8160)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="nw-bal" type="number" placeholder="Saldo Awal (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums" />
+            <button onclick="window.SP.submitNewWallet()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan Dompet</button>
+          </div>`;
+      } else if (type === 'manualTx') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Catat Transaksi</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            ${state.wallets.length === 0 ? `<div class="text-xs text-amber-300 bg-amber-500/15 p-3 rounded-xl">Tambahkan dompet terlebih dahulu agar saldo otomatis terhitung.</div><button onclick="window.SP.openModal('addWallet')" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">+ Tambah Dompet Sekarang</button>` : `
+              <div class="grid grid-cols-3 gap-1.5">
+                <select id="mtx-type" class="bg-[#111A2E] border border-white/15 rounded-xl px-2 py-2 text-xs text-white">
+                  <option value="expense">Keluar</option>
+                  <option value="income">Masuk</option>
+                  <option value="internal_transfer">Transfer</option>
+                </select>
+                <select id="mtx-wallet" class="col-span-2 bg-[#111A2E] border border-white/15 rounded-xl px-2 py-2 text-xs text-white">
+                  ${state.wallets.map(w => `<option value="${w.id}">${w.name}</option>`).join('')}
+                </select>
+              </div>
+              <input id="mtx-amount" type="number" placeholder="Nominal (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3.5 py-2.5 text-base font-bold text-white tabular-nums" />
+              <input id="mtx-merchant" type="text" placeholder="Keterangan / Merchant" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <select id="mtx-cat" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                ${state.categories.map(c => `<option value="${c.id}">${state.lang === 'id' ? c.nameId : c.nameEn}</option>`).join('')}
+              </select>
+              <button onclick="window.SP.submitManualTx()" class="w-full py-3 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan Transaksi</button>
+            `}
+          </div>`;
+      } else if (type === 'addBudget') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Buat Amplop Anggaran</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <select id="nb-cat" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              ${state.categories.filter(c => c.type === 'expense').map(c => `<option value="${c.id}">${c.nameId}</option>`).join('')}
+            </select>
+            <input id="nb-limit" type="number" placeholder="Batas Bulanan (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums" />
+            <button onclick="window.SP.submitNewBudget()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan Anggaran</button>
+          </div>`;
+      } else if (type === 'addBill') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Tambah Tagihan Rutin</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <input id="bill-name" type="text" placeholder="Nama Tagihan (mis. Kos / Listrik / WiFi)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="bill-amt" type="number" placeholder="Nominal (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums" />
+            <input id="bill-day" type="number" min="1" max="31" value="1" placeholder="Tanggal Jatuh Tempo (1-31)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="window.SP.submitNewBill()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan Tagihan</button>
+          </div>`;
+      } else if (type === 'addGoal') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Buat Target Tabungan</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <input id="g-name" type="text" placeholder="Nama Target (mis. Dana Darurat 6 Bulan)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="g-target" type="number" placeholder="Target Dana (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums" />
+            <input id="g-curr" type="number" placeholder="Terkumpul Saat Ini (Rp, 0 jika baru)" value="0" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white tabular-nums" />
+            <input id="g-monthly" type="number" placeholder="Rencana Nabung / Bulan (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white tabular-nums" />
+            <label class="flex items-center gap-2 text-xs text-slate-300"><input id="g-ef" type="checkbox" checked /> Tandai sebagai Dana Darurat</label>
+            <button onclick="window.SP.submitNewGoal()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan Target</button>
+          </div>`;
+      } else if (type === 'addDebt') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Catat Utang / Piutang</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <select id="d-dir" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="i_owe">Saya Berutang (Cicilan / PayLater)</option>
+              <option value="owed_to_me">Piutang (Teman Berutang ke Saya)</option>
+            </select>
+            <input id="d-name" type="text" placeholder="Nama Pihak / Layanan" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="d-amt" type="number" placeholder="Sisa Nominal (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="d-rate" type="number" value="0" placeholder="Bunga % / thn" class="bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <input id="d-min" type="number" value="100000" placeholder="Cicilan Min / bln" class="bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <button onclick="window.SP.submitNewDebt()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan</button>
+          </div>`;
+      } else if (type === 'addAsset') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Tambah Aset & Investasi</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <select id="a-class" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="rdpu">Reksa Dana Pasar Uang (RDPU)</option>
+              <option value="gold">Emas</option>
+              <option value="bonds_sbn">Obligasi / SBN</option>
+              <option value="equity_index">Indeks / Saham</option>
+              <option value="other">Lainnya</option>
+            </select>
+            <input id="a-name" type="text" placeholder="Nama Aset (mis. Bibit RDPU / Emas)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="a-val" type="number" placeholder="Nilai Saat Ini (Rp)" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-sm font-bold text-white tabular-nums" />
+            <button onclick="window.SP.submitNewAsset()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Simpan Aset</button>
+          </div>`;
+      } else if (type === 'simulator') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div><h3 class="text-sm font-bold text-white">⚡ Notification Parser Simulator</h3><p class="text-[10px] text-emerald-300">On-Device In-Memory • Zero Raw Text Stored</p></div>
+              <button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-emerald-500/15 p-2"><div class="text-sm font-extrabold text-emerald-300">${state.parserTelemetry.parsedSuccess}</div><div class="text-[9px]">Parsed</div></div>
+              <div class="rounded-xl bg-red-500/15 p-2"><div class="text-sm font-extrabold text-red-300">${state.parserTelemetry.otpDropped}</div><div class="text-[9px]">OTP Dropped</div></div>
+              <div class="rounded-xl bg-amber-500/15 p-2"><div class="text-sm font-extrabold text-amber-300">${state.parserTelemetry.promoIgnored}</div><div class="text-[9px]">Promo Ignored</div></div>
+            </div>
+            <select id="sim-pkg" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+              ${Object.entries(WHITELISTED_PACKAGES).map(([k, v]) => `<option value="${k}">${v.label} (${k})</option>`).join('')}
+              <option value="com.whatsapp">WhatsApp (Non-Whitelist)</option>
+            </select>
+            <textarea id="sim-body" rows="2" placeholder="Contoh: Pembayaran Rp35.000 di Kopi Kenangan berhasil" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+            <button onclick="window.SP.runCustomSim()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Jalankan Parser</button>
+            <div id="sim-result" class="text-xs"></div>
+          </div>`;
+      } else if (type === 'importCsv') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">📄 Impor Mutasi CSV</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <p class="text-[11px] text-slate-400">Format CSV: <code>Tanggal,Merchant,Tipe(income/expense),Nominal</code></p>
+            <input id="csv-file" type="file" accept=".csv,text/csv" class="w-full text-xs text-slate-300" />
+            <button onclick="window.SP.processCsvUpload()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Impor ke Riwayat</button>
+          </div>`;
+      } else if (type === 'safeToSpend') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Rumus Safe-to-Spend</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <div class="space-y-2 text-xs bg-[#111A2E] p-3.5 rounded-2xl tabular-nums">
+              <div class="flex justify-between"><span class="text-slate-400">Saldo Kas Tersedia</span><span class="text-white font-bold">${fmtRp(m.totalCash)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">- Tagihan Belum Dibayar</span><span class="text-red-300">-${fmtRp(m.unpaidBills)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">- Target Tabungan Bulanan</span><span class="text-amber-300">-${fmtRp(m.remainingSavingsTarget)}</span></div>
+              <div class="flex justify-between pt-2 border-t border-white/10"><span class="text-slate-400">÷ Sisa Hari Bulan Ini</span><span class="text-blue-300">${m.remainingDays} hari</span></div>
+              <div class="flex justify-between pt-2 border-t border-white/10 text-sm font-extrabold"><span class="text-emerald-300">Safe-to-Spend</span><span class="text-emerald-400">${fmtRp(m.safeToSpend)} / hari</span></div>
+            </div>
+          </div>`;
+      } else if (type === 'confirmReset') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-red-500/30 rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <h3 class="text-sm font-bold text-red-300">⚠️ Reset Semua Data ke 0?</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">Seluruh dompet, transaksi, anggaran, tagihan, target, utang, dan aset akan dihapus bersih sehingga kamu bisa memulai dari 0.</p>
+            <div class="flex gap-2">
+              <button onclick="window.SP.closeModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-semibold text-white">Batal</button>
+              <button onclick="window.SP.executeResetAll()" class="flex-1 py-2.5 rounded-xl bg-red-500 text-xs font-bold text-white">Ya, Reset ke 0</button>
+            </div>
+          </div>`;
+      } else if (type === 'restoreBackup') {
+        root.innerHTML = `
+          <div class="w-full max-w-[400px] bg-[#0F172A] border border-white/15 rounded-t-3xl sm:rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Restore Backup (.enc)</h3><button onclick="window.SP.closeModal()" class="text-slate-400 text-sm">✕</button></div>
+            <input id="restore-file" type="file" accept=".enc,.json" class="w-full text-xs text-slate-300" />
+            <input id="restore-pass" type="password" value="sakupintar" class="w-full bg-[#111A2E] border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="window.SP.importEncryptedBackup()" class="w-full py-2.5 rounded-xl bg-[#3B82F6] text-white text-xs font-bold">Dekripsi & Pulihkan</button>
+          </div>`;
+      }
+    }
+
+    function closeModal() { document.getElementById('modal-root').classList.add('hidden'); }
+
+    // =========================================================================
+    // 8. AES-256-GCM BACKUP & RESTORE
+    // =========================================================================
+    async function deriveAesKey(passphrase, salt) {
+      const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+
+    async function exportEncryptedBackup() {
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey('sakupintar', salt);
+        const plain = new TextEncoder().encode(JSON.stringify({
+          displayName: state.displayName, wallets: state.wallets, transactions: state.transactions,
+          budgets: state.budgets, recurringBills: state.recurringBills, savingsGoals: state.savingsGoals,
+          debts: state.debts, assets: state.assets
+        }));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+        const bundle = { alg: 'AES-256-GCM', salt: btoa(String.fromCharCode(...salt)), iv: btoa(String.fromCharCode(...iv)), data: btoa(String.fromCharCode(...new Uint8Array(cipher))) };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle)], { type: 'application/octet-stream' }));
+        a.download = `sakupintar-backup-${new Date().toISOString().slice(0, 10)}.enc`;
+        a.click();
+        showToast('Backup .enc terenkripsi berhasil diunduh!');
+      } catch (_) { showToast('Gagal membuat backup.'); }
+    }
+
+    async function importEncryptedBackup() {
+      try {
+        const file = document.getElementById('restore-file')?.files?.[0];
+        const pass = document.getElementById('restore-pass')?.value || 'sakupintar';
+        if (!file) return showToast('Pilih file .enc terlebih dahulu.');
+        const bundle = JSON.parse(await file.text());
+        const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+        const key = await deriveAesKey(pass, fromB64(bundle.salt));
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(bundle.iv) }, key, fromB64(bundle.data));
+        state = { ...state, ...JSON.parse(new TextDecoder().decode(plain)) };
+        closeModal(); persistAll(); render();
+        showToast('Data berhasil dipulihkan!');
+      } catch (_) { showToast('Dekripsi gagal. Periksa file & passphrase.'); }
+    }
+
+    // =========================================================================
+    // 9. RENDER & ACTIONS
+    // =========================================================================
+    function render() {
+      const m = getMetrics();
+      const L = t();
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'home') main.innerHTML = renderHome(m);
+      else if (state.activeTab === 'review') main.innerHTML = renderReview(m);
+      else if (state.activeTab === 'strategy') main.innerHTML = renderStrategy(m);
+      else if (state.activeTab === 'budget') main.innerHTML = renderBudgets(m);
+      else if (state.activeTab === 'wallets') main.innerHTML = renderWallets(m);
+
+      const navItems = [
+        { id: 'home', label: L.tabs.home, icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+        { id: 'review', label: L.tabs.review, badge: m.pendingCount, icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
+        { id: 'strategy', label: L.tabs.strategy, icon: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6' },
+        { id: 'budget', label: L.tabs.budget, icon: 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z' },
+        { id: 'wallets', label: L.tabs.wallets, icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
+      ];
+
+      document.getElementById('bottom-nav').innerHTML = navItems.map(n => {
+        const active = state.activeTab === n.id;
+        return `
+          <button onclick="window.SP.setTab('${n.id}')" class="relative flex flex-col items-center gap-1 px-2 py-1 ${active ? 'text-[#4A8CFF]' : 'text-slate-400'} transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.75'}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${n.icon}"/></svg>
+            <span class="text-[10px] font-semibold">${n.label}</span>
+            ${n.badge > 0 ? `<span class="absolute top-0 right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-[#080E1E] text-[9px] font-extrabold flex items-center justify-center">${n.badge}</span>` : ''}
+          </button>`;
+      }).join('');
+
+      const pinEl = document.getElementById('pin-overlay');
+      if (state.pinLocked) {
+        pinEl.classList.remove('hidden');
+        pinEl.innerHTML = `
+          <div class="text-center space-y-4 w-full max-w-[280px]">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#3B82F6]/20 border border-blue-400/40 flex items-center justify-center text-2xl">🔒</div>
+            <h2 class="text-base font-bold text-white">SakuPintar Terkunci</h2>
+            <p class="text-xs text-slate-400">Masukkan PIN 4-digit (Default: 1234)</p>
+            <input id="pin-input" type="password" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold bg-[#111A2E] border border-white/15 rounded-2xl py-3 text-white" />
+            <button onclick="window.SP.unlockPin()" class="w-full py-3 rounded-2xl bg-[#3B82F6] text-white text-xs font-bold">Buka Kunci</button>
+          </div>`;
+      } else {
+        pinEl.classList.add('hidden');
+      }
+    }
+
+    window.SP = {
+      setTab(tab) { state.activeTab = tab; render(); },
+      setReviewSubTab(sub) { state.reviewSubTab = sub; render(); },
+      goToHistory() { state.activeTab = 'review'; state.reviewSubTab = 'history'; render(); },
+      toggleLang() { state.lang = state.lang === 'id' ? 'en' : 'id'; persistAll(); render(); },
+      togglePrivacy() { state.privacyMasked = !state.privacyMasked; persistAll(); render(); },
+      toggleHeroMode() { state.showNetWorthHero = !state.showNetWorthHero; render(); },
+      selectWallet(idx) { state.selectedWalletIdx = idx; render(); },
+      selectWalletAndGo(idx) { state.selectedWalletIdx = idx; state.activeTab = 'wallets'; render(); },
+      setHistoryFilter(f) { state.historyFilter = f; render(); },
+      setHistoryQuery(q) { state.historyQuery = q; render(); },
+      setAllocPreset(id, n, w, s) { state.allocationPreset = id; state.allocNeeds = n; state.allocWants = w; state.allocSavings = s; render(); },
+      setWhatIf(v) { state.whatIfDailySave = Number(v); render(); },
+      setDebtExtra(v) { state.debtExtraBudget = Number(v); render(); },
+      setQuickCheck(v) { state.quickCheckAmount = Number(v) || 0; render(); },
+      openModal, closeModal, exportEncryptedBackup, importEncryptedBackup,
+
+      saveDisplayName() {
+        const val = document.getElementById('edit-name-input')?.value.trim();
+        if (val) { state.displayName = val; persistAll(); }
+        closeModal(); render();
+      },
+      togglePinLock() { state.pinEnabled = !state.pinEnabled; if (state.pinEnabled) state.pinLocked = true; persistAll(); render(); },
+      unlockPin() { if (document.getElementById('pin-input')?.value === state.pinCode) { state.pinLocked = false; render(); } else showToast('PIN salah (Default: 1234).'); },
+
+      submitNewWallet() {
+        const name = document.getElementById('nw-name').value.trim();
+        const type = document.getElementById('nw-type').value;
+        const mask = document.getElementById('nw-mask').value.trim();
+        const bal = parseInt(document.getElementById('nw-bal').value, 10) || 0;
+        if (!name) return showToast('Isi nama dompet.');
+        state.wallets.push({ id: 'w-' + crypto.randomUUID().slice(0, 6), name, type, code: name.toLowerCase().split(' ')[0], maskedNumber: mask ? `•••• ${mask}` : 'Read-Only', balance: bal });
+        closeModal(); persistAll(); render(); showToast(`Dompet ${name} ditambahkan.`);
+      },
+      deleteWallet(id) {
+        state.wallets = state.wallets.filter(w => w.id !== id);
+        state.selectedWalletIdx = 0;
+        persistAll(); render(); showToast('Dompet dihapus.');
+      },
+      submitManualTx() {
+        const type = document.getElementById('mtx-type').value;
+        const walletId = document.getElementById('mtx-wallet').value;
+        const amount = parseInt(document.getElementById('mtx-amount').value, 10);
+        const merchant = document.getElementById('mtx-merchant').value.trim();
+        const categoryId = document.getElementById('mtx-cat').value;
+        if (!amount || amount <= 0 || !merchant) return showToast('Isi nominal dan keterangan.');
+        state.transactions.unshift({
+          id: 'tx-' + crypto.randomUUID().slice(0, 8), walletId, pairWalletId: null, transferPairId: null,
+          categoryId: type === 'internal_transfer' ? null : categoryId, source: 'manual', type, amount, merchant,
+          occurredAt: new Date().toISOString(), status: 'confirmed', reconciled: true, clientIdempotencyKey: 'idem-' + crypto.randomUUID()
+        });
+        const w = state.wallets.find(x => x.id === walletId);
+        if (w && type !== 'internal_transfer') w.balance += (type === 'income' ? amount : -amount);
+        closeModal(); persistAll(); render(); showToast('Transaksi dicatat!');
+      },
+      deleteTx(id) {
+        state.transactions = state.transactions.filter(t => t.id !== id);
+        persistAll(); render(); showToast('Transaksi dihapus.');
+      },
+      confirmTx(id) {
+        const tx = state.transactions.find(t => t.id === id);
+        if (!tx) return;
+        tx.status = 'confirmed';
+        if (tx.type !== 'internal_transfer') {
+          const w = state.wallets.find(x => x.id === tx.walletId);
+          if (w) w.balance += (tx.type === 'income' ? tx.amount : -tx.amount);
+        }
+        persistAll(); render(); showToast(`"${tx.merchant}" dikonfirmasi.`);
+      },
+      ignoreTx(id) {
+        const tx = state.transactions.find(t => t.id === id);
+        if (tx) { tx.status = 'ignored_promo'; persistAll(); render(); }
+      },
+      submitNewBudget() {
+        const catId = document.getElementById('nb-cat').value;
+        const limit = parseInt(document.getElementById('nb-limit').value, 10);
+        if (!limit || limit <= 0) return showToast('Isi batas anggaran.');
+        const ex = state.budgets.find(b => b.categoryId === catId);
+        if (ex) ex.limitAmount = limit;
+        else state.budgets.push({ id: 'b-' + crypto.randomUUID().slice(0, 6), categoryId: catId, limitAmount: limit });
+        closeModal(); persistAll(); render(); showToast('Anggaran disimpan.');
+      },
+      deleteBudget(id) { state.budgets = state.budgets.filter(b => b.id !== id); persistAll(); render(); },
+      submitNewBill() {
+        const name = document.getElementById('bill-name').value.trim();
+        const amount = parseInt(document.getElementById('bill-amt').value, 10);
+        const dueDay = parseInt(document.getElementById('bill-day').value, 10) || 1;
+        if (!name || !amount) return showToast('Isi nama dan nominal tagihan.');
+        state.recurringBills.push({ id: 'bill-' + crypto.randomUUID().slice(0, 6), name, amount, dueDay, status: 'unpaid' });
+        closeModal(); persistAll(); render(); showToast('Tagihan ditambahkan.');
+      },
+      payBill(id) {
+        const b = state.recurringBills.find(x => x.id === id);
+        if (!b) return;
+        b.status = 'paid';
+        if (state.wallets[0]) state.wallets[0].balance -= b.amount;
+        persistAll(); render(); showToast(`Tagihan ${b.name} lunas.`);
+      },
+      deleteBill(id) { state.recurringBills = state.recurringBills.filter(b => b.id !== id); persistAll(); render(); },
+      submitNewGoal() {
+        const name = document.getElementById('g-name').value.trim();
+        const targetAmount = parseInt(document.getElementById('g-target').value, 10);
+        const currentAmount = parseInt(document.getElementById('g-curr').value, 10) || 0;
+        const monthlyTarget = parseInt(document.getElementById('g-monthly').value, 10) || 0;
+        const isEmergencyFund = document.getElementById('g-ef').checked;
+        if (!name || !targetAmount) return showToast('Isi nama dan target dana.');
+        state.savingsGoals.push({ id: 'goal-' + crypto.randomUUID().slice(0, 6), name, targetAmount, currentAmount, monthlyTarget, isEmergencyFund });
+        closeModal(); persistAll(); render(); showToast('Target tabungan dibuat!');
+      },
+      topUpGoal(id, amt) {
+        const g = state.savingsGoals.find(x => x.id === id);
+        if (g) { g.currentAmount += amt; persistAll(); render(); showToast(`+${fmtRp(amt)} ke ${g.name}`); }
+      },
+      deleteGoal(id) { state.savingsGoals = state.savingsGoals.filter(g => g.id !== id); persistAll(); render(); },
+      submitNewDebt() {
+        const direction = document.getElementById('d-dir').value;
+        const counterpartyName = document.getElementById('d-name').value.trim();
+        const remainingAmount = parseInt(document.getElementById('d-amt').value, 10);
+        const annualInterestRate = parseFloat(document.getElementById('d-rate').value) || 0;
+        const minMonthlyPayment = parseInt(document.getElementById('d-min').value, 10) || 100000;
+        if (!counterpartyName || !remainingAmount) return showToast('Isi nama dan nominal.');
+        state.debts.push({ id: 'debt-' + crypto.randomUUID().slice(0, 6), direction, counterpartyName, remainingAmount, annualInterestRate, minMonthlyPayment, status: 'open' });
+        closeModal(); persistAll(); render(); showToast('Catatan utang/piutang disimpan.');
+      },
+      settleDebt(id) {
+        const d = state.debts.find(x => x.id === id);
+        if (!d || d.status === 'settled') return;
+        const amt = d.remainingAmount;
+        d.status = 'settled'; d.remainingAmount = 0;
+        if (state.wallets[0]) state.wallets[0].balance += (d.direction === 'i_owe' ? -amt : amt);
+        persistAll(); render(); showToast(`${d.counterpartyName} ditandai lunas!`);
+      },
+      deleteDebt(id) { state.debts = state.debts.filter(d => d.id !== id); persistAll(); render(); },
+      submitNewAsset() {
+        const assetClass = document.getElementById('a-class').value;
+        const name = document.getElementById('a-name').value.trim();
+        const currentValue = parseInt(document.getElementById('a-val').value, 10);
+        if (!name || !currentValue) return showToast('Isi nama dan nilai aset.');
+        state.assets.push({ id: 'asset-' + crypto.randomUUID().slice(0, 6), assetClass, name, currentValue });
+        closeModal(); persistAll(); render(); showToast('Aset ditambahkan.');
+      },
+      deleteAsset(id) { state.assets = state.assets.filter(a => a.id !== id); persistAll(); render(); },
+      toggleApp(id) { const a = state.connectedApps.find(x => x.id === id); if (a) { a.active = !a.active; persistAll(); render(); } },
+
+      runCustomSim() {
+        const pkg = document.getElementById('sim-pkg').value;
+        const body = document.getElementById('sim-body').value;
+        const resEl = document.getElementById('sim-result');
+        if (!body.trim()) return;
+        const out = parseTransientNotification(pkg, body);
+        if (out.outcome === 'dropped_otp') { state.parserTelemetry.otpDropped++; resEl.innerHTML = `<div class="p-3 rounded-xl bg-red-500/20 text-red-200">🛡️ OTP/Sensitif dibuang di memori!</div>`; }
+        else if (out.outcome === 'dropped_unlisted_package') { resEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-700/50 text-slate-200">⊘ Paket di luar whitelist ditolak.</div>`; }
+        else if (out.outcome === 'ignored_promo') { state.parserTelemetry.promoIgnored++; resEl.innerHTML = `<div class="p-3 rounded-xl bg-amber-500/20 text-amber-200">🏷️ Promo diabaikan otomatis.</div>`; }
+        else if (out.outcome === 'parsed') {
+          state.parserTelemetry.parsedSuccess++;
+          const paired = tryPairAntiDoubleCounting(out.data, state.transactions);
+          if (!paired) state.transactions.unshift(out.data);
+          resEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/20 text-emerald-200">✓ Diparse: <strong>${out.data.merchant}</strong> (${fmtRp(out.data.amount)}) → Pending Review.</div>`;
+        } else { state.parserTelemetry.parseFailed++; resEl.innerHTML = `<div class="p-3 rounded-xl bg-red-500/15 text-red-200">Nominal Rp tidak ditemukan.</div>`; }
+        document.getElementById('sim-body').value = '';
+        persistAll(); render();
+      },
+
+      async processCsvUpload() {
+        const file = document.getElementById('csv-file')?.files?.[0];
+        if (!file) return showToast('Pilih file CSV terlebih dahulu.');
+        const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+        let added = 0;
+        for (const line of lines.slice(1)) {
+          const [dateStr, merchant, typeRaw, amtRaw] = line.split(',').map(s => s?.replace(/^"|"$/g, '').trim());
+          const amount = parseInt((amtRaw || '').replace(/[^\d]/g, ''), 10);
+          if (!merchant || !amount) continue;
+          const type = typeRaw === 'income' ? 'income' : 'expense';
+          state.transactions.unshift({
+            id: 'tx-csv-' + crypto.randomUUID().slice(0, 6), walletId: state.wallets[0]?.id || null,
+            pairWalletId: null, transferPairId: null, categoryId: categorizeMerchant(merchant),
+            source: 'csv_pdf_import', type, amount, merchant,
+            occurredAt: dateStr ? new Date(dateStr).toISOString() : new Date().toISOString(),
+            status: 'confirmed', reconciled: true, clientIdempotencyKey: 'csv-' + crypto.randomUUID()
+          });
+          added++;
+        }
+        closeModal(); persistAll(); render();
+        showToast(`${added} transaksi dari CSV berhasil diimpor!`);
+      },
+
+      exportCsv() {
+        const rows = [['Tanggal', 'Merchant', 'Tipe', 'Nominal', 'Dompet']];
+        for (const tx of state.transactions.filter(x => x.status === 'confirmed')) {
+          rows.push([tx.occurredAt.slice(0, 10), `"${tx.merchant}"`, tx.type, tx.amount, getWalletName(tx.walletId)]);
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+        a.download = `sakupintar-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        showToast('Laporan CSV diunduh!');
+      },
+
+      executeResetAll() {
+        state = createCleanState();
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        closeModal(); persistAll(); render();
+        showToast('Semua data berhasil direset ke 0!');
+      }
+    };
+
+    render();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
